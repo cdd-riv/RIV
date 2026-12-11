@@ -111,7 +111,7 @@ table.xl{width:100%;border-collapse:collapse;font-size:.8rem;margin:8px 0;displa
 </section>
 <section data-s="7" hidden id="fin"></section>
 <div class="nav" id="nav"><button id="pv" type="button">Précédent</button><button class="nx" id="nx" type="button">Suivant</button></div>
-<p class="note" id="simnote">À la fin, le formulaire crée un fichier RIV (réponses, 6 photos et signature) que tu envoies par mail avec le bouton « Envoyer mon RIV ».</p>
+<p class="note" id="simnote">À la fin, le formulaire crée un fichier RIV (réponses, 6 photos et signature) que tu envoies par mail avec le bouton « Envoyer mon RIV ». <small>Version du 11/12 14:20</small></p>
 </main>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="st">
 <h3 id="st"></h3><div class="where" id="sw"></div>
@@ -241,8 +241,9 @@ function tiffDate(v,t){const le=v.getUint16(t)===0x4949,u16=p=>v.getUint16(p,le)
  d=d||str(i0[0x0132]);const m=d&&d.match(/^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})/);return m?new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5],+m[6]):null}
 const fmtD=d=>d.toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
 function refusePh(i,msg){delete ph[i];delete PHD[i];const d=g('ph'+i);d.classList.remove('ok');d.classList.add('bad');d.querySelectorAll('img:not(.gd),.lab').forEach(n=>n.remove());const e=g('pe');e.textContent=msg;e.hidden=false}
-g('photos').onchange=async e=>{const inp=e.target,i=inp.dataset.i,f=inp.files[0];if(!f)return;inp.value='';
- let dt=null;try{dt=exifDate(await f.slice(0,262144).arrayBuffer())}catch(x){}
+g('photos').onchange=e=>{const inp=e.target,i=inp.dataset.i,f=inp.files&&inp.files[0];if(!f)return;handlePh(i,f).catch(x=>{const p=g('pe');p.textContent='Erreur photo : '+((x&&x.message)||x);p.hidden=false})};
+async function handlePh(i,f){
+ let dt=null;try{const buf=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ko(r.error);r.readAsArrayBuffer(f.slice(0,262144))});dt=exifDate(buf)}catch(x){}
  if(!dt&&f.lastModified)dt=new Date(f.lastModified);
  if(!dt){refusePh(i,`${PH[i]} : impossible de lire la date de la photo. Reprends la photo maintenant avec l’appareil photo.`);return}
  const age=Date.now()-dt.getTime();
