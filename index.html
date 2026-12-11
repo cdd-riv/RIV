@@ -243,7 +243,8 @@ const fmtD=d=>d.toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',year:'nume
 function refusePh(i,msg){delete ph[i];delete PHD[i];const d=g('ph'+i);d.classList.remove('ok');d.classList.add('bad');d.querySelectorAll('img:not(.gd),.lab').forEach(n=>n.remove());const e=g('pe');e.textContent=msg;e.hidden=false}
 g('photos').onchange=async e=>{const inp=e.target,i=inp.dataset.i,f=inp.files[0];if(!f)return;inp.value='';
  let dt=null;try{dt=exifDate(await f.slice(0,262144).arrayBuffer())}catch(x){}
- if(!dt){refusePh(i,`${PH[i]} : impossible de lire la date de la photo (capture d’écran, photo reçue par message ou retouchée ?). Reprends la photo maintenant avec l’appareil photo.`);return}
+ if(!dt&&f.lastModified)dt=new Date(f.lastModified);
+ if(!dt){refusePh(i,`${PH[i]} : impossible de lire la date de la photo. Reprends la photo maintenant avec l’appareil photo.`);return}
  const age=Date.now()-dt.getTime();
  if(age>864e5){refusePh(i,`${PH[i]} : cette photo a été prise le ${fmtD(dt)}, il y a plus de 24 h. Reprends la photo maintenant, devant ton véhicule.`);return}
  if(age<-36e5){refusePh(i,`${PH[i]} : la date de la photo (${fmtD(dt)}) est dans le futur. Vérifie la date et l’heure de ton téléphone, puis reprends la photo.`);return}
